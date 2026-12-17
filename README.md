@@ -263,16 +263,15 @@ npm run user:hash -- viewer 'REPLACE-WITH-ANOTHER-LONG-PASSPHRASE' read
 
 Each command prints the new user's JSON fragment. Merge the actual generated fragments into one `MCP_USERS_JSON` object; do not paste the script's illustrative `scrypt$...$...` viewer entry as a real account. Give app usernames/passwords to their intended users privately. Use app credentials at the MCP sign-in page, not Google passwords.
 
-Password hashes contain literal `$` characters. Keep the generated JSON intact. For `.env.local`, a single-line JSON value enclosed in single quotes is convenient. For Vercel's dashboard, paste the raw JSON object without the outer shell quotes.
-
-Use Node's environment loader when launching this checkout locally so the raw scrypt hashes reach the process before Next.js loads `.env` files:
+Password hashes contain literal `$` characters. Keep the generated JSON intact. For local use, **remove the `MCP_USERS_JSON` line copied from `.env.example` out of `.env.local`** and supply the merged JSON as a shell environment variable. Do not duplicate that key in another local `.env*` file. Replace the entire example object below with your generated user entries:
 
 ```bash
+export MCP_USERS_JSON='{"sheet_reviewer":{"password_hash":"PASTE_GENERATED_SCRYPT_HASH","role":"write"}}'
 npm run setup:check
-node --env-file=.env.local --run dev
+npm run dev
 ```
 
-Next.js expands `$` references when loading `.env` itself; the explicit loader above avoids corrupting unescaped password hashes. The helper scripts already use Node's `--env-file`. See [Next.js environment-variable behavior](https://nextjs.org/docs/app/guides/environment-variables).
+Run the commands in the same shell, and export that value again in any new shell used for checks, builds, or the smoke test. This avoids inconsistent `$` expansion between Next.js's dotenv loader and the helpers' Node `--env-file` loader. For Vercel's dashboard, paste the raw JSON object without outer shell quotes or added backslashes. See [Next.js environment-variable behavior](https://nextjs.org/docs/app/guides/environment-variables). Other secrets containing literal `$` need the same care locally.
 
 Open `http://localhost:3000/login`, sign in as the reviewer, and keep the returned app token private. `/api/mcp` is the endpoint; `/` returns service metadata rather than a dashboard.
 
@@ -395,7 +394,7 @@ The current worksheet writer is not restricted to the Recommendations tab. It ca
 ```bash
 npm run typecheck
 npm test
-node --env-file=.env.local --run build
+npm run build
 ```
 
 The existing tests use synthetic data and mocked Google calls. Passing them does not prove production Google authorization or an AI connector's compatibility. This documentation handoff did not run live account checks or change application behavior.
@@ -457,7 +456,7 @@ Verify the empty Ads write allowlist in each deployment environment and test tha
 | `No account is write-enabled` | Expected protection if an AI attempts an Ads mutation; keep it blocked and correct the workflow |
 | MCP 401 | Missing/expired app token, removed user, or changed session secret; reconnect/sign in |
 | MCP 403 | Insufficient scope or explicitly configured Origin restriction; inspect the actual error |
-| Correct password rejected locally | Confirm generated hash/JSON and use the documented Node environment-loader command to preserve literal `$` characters |
+| Correct password rejected locally | Export the generated `MCP_USERS_JSON` in the shell, remove duplicate definitions from local `.env*` files, and restart so literal `$` characters are preserved |
 | Vercel login page instead of MCP | Deployment Protection intercepts the request before application authentication |
 | OAuth connection fails | Correct HTTPS `MCP_RESOURCE_URL`, discovery endpoints, DCR support, current `SESSION_SECRET`, and client/workspace permissions |
 | Source version changed | Reload accounts and repeat the analysis; do not mix target versions |
