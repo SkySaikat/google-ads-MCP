@@ -5,6 +5,10 @@ ChatGPT or any MCP-capable client, and asks it to read and change Google Ads
 against one master Google Sheet. Next.js on Vercel, `mcp-handler`, and the
 Google Ads and Sheets REST APIs.
 
+## Getting started
+
+Start with the setup guide, then follow the deployment guide to connect your MCP client.
+
 - **Connect Google Ads and the sheet:** [SETUP.md](SETUP.md)
 - **Deploy and connect clients:** [VERCEL-GUIDE.md](VERCEL-GUIDE.md)
 
